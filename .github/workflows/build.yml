@@ -1,0 +1,30 @@
+name: Sende Yap APK Derleyici
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip varsa otomatik ac
+        run: |
+          if ls *.zip >/dev/null 2>&1; then
+            unzip -o "$(ls -t *.zip | head -n 1)"
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: APK Derle
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SendeYap-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
